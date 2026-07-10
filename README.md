@@ -1,5 +1,3 @@
-# 📚 Async Processing System - Concurrency-Focused Backend Service
-
 ## 📌 Introduction
 This project simulates a backend system that processes incoming requests asynchronously using a producer-consumer model.
 
@@ -67,4 +65,3 @@ The system is composed of the following components:
 <br>
 
 ![Architecture](Async%20Processing%20Diagram.png)
-
