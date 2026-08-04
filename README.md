@@ -1,5 +1,3 @@
-# 📚 Async Processing System - Concurrency-Focused Backend Service
-
 ## 📌 Introduction
 A small backend service that accepts tasks over HTTP, queues them, and processes them asynchronously
 using a producer-consumer model - built on plain Java concurrency primitives, without Spring or an ORM.
