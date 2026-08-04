@@ -1,12 +1,12 @@
 package org.example.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+public sealed interface Result permits Result.Success, Result.Failure {
 
-@Data
-@AllArgsConstructor
-public class Result {
+    String taskId();
 
-    private String taskId;
-    private String result;
+    record Success(String taskId, String value) implements Result {
+    }
+
+    record Failure(String taskId, String errorMessage) implements Result {
+    }
 }

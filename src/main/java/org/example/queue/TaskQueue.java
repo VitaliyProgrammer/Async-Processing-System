@@ -6,7 +6,11 @@ import org.example.model.Task;
 
 public class TaskQueue {
 
-    private final BlockingQueue<Task> queue = new ArrayBlockingQueue<>(50);
+    private final BlockingQueue<Task> queue;
+
+    public TaskQueue(int capacity) {
+        this.queue = new ArrayBlockingQueue<>(capacity);
+    }
 
     public void submit(Task task) {
         try {
@@ -24,5 +28,9 @@ public class TaskQueue {
             Thread.currentThread().interrupt();
             throw new RuntimeException("Interrupted while taking task!");
         }
+    }
+
+    public int size() {
+        return queue.size();
     }
 }

@@ -1,23 +1,24 @@
 package org.example.producer;
 
-import org.example.model.Task;
-import org.example.queue.TaskQueue;
+import lombok.extern.slf4j.Slf4j;
+import org.example.service.TaskSubmissionService;
 
+@Slf4j
 public class RequestProducer {
 
-    public static final int TASK_COUNT = 5;
-    private final TaskQueue taskQueue;
+    private final TaskSubmissionService submissionService;
+    private final int taskCount;
 
-    public RequestProducer(TaskQueue taskQueue) {
-        this.taskQueue = taskQueue;
+    public RequestProducer(TaskSubmissionService submissionService, int taskCount) {
+        this.submissionService = submissionService;
+        this.taskCount = taskCount;
     }
 
     public void produce() {
 
-        for (int i = 1; i <= TASK_COUNT; i++) {
-            Task task = new Task("task - " + i, "data - " + i);
-            taskQueue.submit(task);
-            System.out.println(Thread.currentThread().getName() + " produced: " + task);
+        for (int i = 1; i <= taskCount; i++) {
+            String taskId = submissionService.submit("data - " + i);
+            log.info("{} produced demo task {}", Thread.currentThread().getName(), taskId);
         }
     }
 }

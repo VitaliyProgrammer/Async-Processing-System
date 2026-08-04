@@ -6,9 +6,15 @@ import java.util.concurrent.TimeUnit;
 
 public class ExecutorManager {
 
-    ExecutorService workerExecutor = Executors.newFixedThreadPool(2);
-    ExecutorService processingExecutor = Executors.newFixedThreadPool(4);
+    private final ExecutorService workerExecutor;
+    private final ExecutorService processingExecutor;
+    private final int shutdownTimeoutSeconds;
 
+    public ExecutorManager(int workerPoolSize, int processingPoolSize, int shutdownTimeoutSeconds) {
+        this.workerExecutor = Executors.newFixedThreadPool(workerPoolSize);
+        this.processingExecutor = Executors.newFixedThreadPool(processingPoolSize);
+        this.shutdownTimeoutSeconds = shutdownTimeoutSeconds;
+    }
 
     public ExecutorService getWorkerExecutor() {
         return workerExecutor;
@@ -18,6 +24,9 @@ public class ExecutorManager {
         return processingExecutor;
     }
 
+    // The only place that shuts executors down - callers must not call
+    // executor.shutdown() themselves, otherwise this awaitTermination/
+    // shutdownNow fallback below would never get a chance to run.
     public void shutdown() {
 
         shutdownGracefully(workerExecutor);
@@ -29,7 +38,7 @@ public class ExecutorManager {
         executor.shutdown();
 
         try {
-            if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+            if (!executor.awaitTermination(shutdownTimeoutSeconds, TimeUnit.SECONDS)) {
                 executor.shutdownNow();
             }
         } catch (InterruptedException exception) {

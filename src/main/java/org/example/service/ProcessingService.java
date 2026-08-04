@@ -13,9 +13,12 @@ public class ProcessingService {
 
     private final Cache cache;
 
-    public ProcessingService(ExecutorService executor, Cache cache) {
+    private final long stageDelayMillis;
+
+    public ProcessingService(ExecutorService executor, Cache cache, long stageDelayMillis) {
         this.executor = executor;
         this.cache = cache;
+        this.stageDelayMillis = stageDelayMillis;
     }
 
     public CompletableFuture<Result> process(Task task) {
@@ -33,36 +36,40 @@ public class ProcessingService {
 
                 .thenApply(this::buildResult)
 
+                // Runs only on the success path - buildResult() never returns
+                // a Failure, so we only need to cache Success results here.
                 .whenComplete((result, exception) -> {
-                    if (exception == null && result != null) {
+                    if (exception == null && result instanceof Result.Success success) {
 
-                        cache.put(task.getTaskId(), result);
+                        cache.put(task.getTaskId(), success);
                     }
                 })
 
+                // Runs only if an earlier stage threw - turns the exception into
+                // a Result.Failure instead of letting the future complete exceptionally.
                 .exceptionally(exception -> handleError(task, exception));
     }
 
     private Result buildResult(Task task) {
 
-        return new Result(task.getTaskId(), "processed: " + task.getPayload());
+        return new Result.Success(task.getTaskId(), "processed: " + task.getPayload());
     }
 
     private Task transform(Task task) {
 
-        sleep(50);
+        sleep(stageDelayMillis);
         return new Task(task.getTaskId(), task.getPayload().toUpperCase());
     }
 
     private Task enrich(Task task) {
 
-        sleep(50);
+        sleep(stageDelayMillis);
         return new Task(task.getTaskId(), task.getPayload() + " - enriched");
     }
 
     private Result handleError(Task task, Throwable execution) {
 
-        return new Result(task.getTaskId(), "FAILED: " + execution.getMessage());
+        return new Result.Failure(task.getTaskId(), execution.getMessage());
     }
 
     private void sleep(long millis) {

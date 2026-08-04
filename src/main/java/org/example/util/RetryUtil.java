@@ -5,7 +5,7 @@ public final class RetryUtil {
     public RetryUtil() {
     }
 
-    public static void executeWithRetry(Runnable action, int maxAttempts) {
+    public static void executeWithRetry(Runnable action, int maxAttempts, long delayMillis) {
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
 
@@ -18,7 +18,7 @@ public final class RetryUtil {
 
                     throw exception;
                 }
-                SleepUtil.sleep(50);
+                SleepUtil.sleep(delayMillis);
             }
         }
 

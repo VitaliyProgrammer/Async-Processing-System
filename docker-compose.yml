@@ -1,0 +1,10 @@
+services:
+  async-processing-system:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - task-data:/app/data
+
+volumes:
+  task-data:

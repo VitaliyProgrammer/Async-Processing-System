@@ -13,10 +13,13 @@ public class EventManager {
 
     private final List<EventListener> listeners = new CopyOnWriteArrayList<>();
 
-    private static final int MAX_RETRIES = 3;
+    private final int maxRetries;
+    private final long retryDelayMillis;
 
-    public EventManager(ExecutorService executor) {
+    public EventManager(ExecutorService executor, int maxRetries, long retryDelayMillis) {
         this.executor = executor;
+        this.maxRetries = maxRetries;
+        this.retryDelayMillis = retryDelayMillis;
     }
 
     public void registration(EventListener listener) {
@@ -39,7 +42,7 @@ public class EventManager {
     private void dispatch(EventListener listener, Event event) {
 
         try {
-            RetryUtil.executeWithRetry(() -> listener.onEvent(event), MAX_RETRIES);
+            RetryUtil.executeWithRetry(() -> listener.onEvent(event), maxRetries, retryDelayMillis);
         } catch (Exception exception) {
 
             log.error("Listener permanently failed after retries: {}, event: {}",
